@@ -264,20 +264,34 @@
             overlay.style.transition = 'opacity 0.3s ease';
             document.body.appendChild(overlay);
 
-            function toggleSidebar() {
-                var isOpen = sidebar.style.transform === 'translateX(0px)';
-                if (isOpen) {
+            var isSidebarOpen = false;
+            var isAnimating = false;
+
+            function toggleSidebar(e) {
+                if (isAnimating) return;
+                if (e && e.stopPropagation) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+
+                isAnimating = true;
+
+                if (isSidebarOpen) {
+                    isSidebarOpen = false;
                     sidebar.style.transform = 'translateX(-100%)';
                     overlay.style.opacity = '0';
                     setTimeout(function() {
                         overlay.style.display = 'none';
+                        isAnimating = false;
                     }, 300);
                     btn.querySelector('.menu-icon').textContent = '☰';
                 } else {
+                    isSidebarOpen = true;
                     sidebar.style.transform = 'translateX(0)';
                     overlay.style.display = 'block';
                     setTimeout(function() {
                         overlay.style.opacity = '1';
+                        isAnimating = false;
                     }, 10);
                     btn.querySelector('.menu-icon').textContent = '✕';
                 }
@@ -289,17 +303,22 @@
             function handleResize() {
                 if (window.innerWidth > 900) {
                     sidebar.style.transform = '';
+                    isSidebarOpen = false;
                     if (overlay) {
                         overlay.style.display = 'none';
+                        overlay.style.opacity = '0';
                     }
                     if (btn) {
                         btn.style.display = 'none';
+                        btn.querySelector('.menu-icon').textContent = '☰';
                     }
                 } else {
                     if (btn) {
                         btn.style.display = 'flex';
                     }
-                    sidebar.style.transform = 'translateX(-100%)';
+                    if (!isSidebarOpen) {
+                        sidebar.style.transform = 'translateX(-100%)';
+                    }
                 }
             }
 
