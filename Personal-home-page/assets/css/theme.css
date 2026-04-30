@@ -1,0 +1,213 @@
+.theme-toggle-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9998;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.theme-toggle-btn .theme-icon {
+    transition: transform 0.3s ease;
+}
+
+.dark-theme .theme-toggle-btn {
+    background: rgba(51, 51, 51, 0.9);
+    color: #fff;
+}
+
+html.light-theme {
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --link-color: #4e97d8;
+    --border-color: #e0e0e0;
+    --card-bg: #f5f5f5;
+}
+
+html.dark-theme {
+    --bg-color: #1a1a2e;
+    --text-color: #e0e0e0;
+    --link-color: #64b5f6;
+    --border-color: #333344;
+    --card-bg: #16213e;
+}
+
+html.dark-theme body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+html.dark-theme .panel-cover--overlay {
+    background-color: rgba(0, 0, 0, 0.75) !important;
+}
+
+html.dark-theme .sidebar {
+    background: #2d2d44 !important;
+}
+
+html.dark-theme .sidebar .nav a {
+    color: #e0e0e0 !important;
+}
+
+html.dark-theme .sidebar .nav a:hover {
+    background: rgba(0, 0, 0, 0.3) !important;
+}
+
+html.dark-theme #skills {
+    background: #3d3d5c !important;
+}
+
+html.dark-theme #info,
+html.dark-theme #works,
+html.dark-theme #story {
+    background-color: var(--card-bg) !important;
+}
+
+html.dark-theme .timeline {
+    border-left-color: #666 !important;
+}
+
+html.dark-theme .timeline li:before {
+    background: #64b5f6 !important;
+}
+
+html.dark-theme footer {
+    background: #2d2d44 !important;
+}
+
+html.dark-theme .site-header {
+    background: var(--bg-color) !important;
+}
+
+html.dark-theme .home-intro p,
+html.dark-theme .projects-header p {
+    color: var(--text-color) !important;
+}
+
+html.dark-theme h2.welcome-title,
+html.dark-theme .projects-header h2,
+html.dark-theme h3 {
+    color: #ffffff !important;
+}
+
+html.dark-theme a {
+    color: var(--link-color) !important;
+}
+
+html.dark-theme .border-top,
+html.dark-theme .border-bottom,
+html.dark-theme .border-left,
+html.dark-theme .border-right {
+    background: #2d2d44 !important;
+}
+
+html.dark-theme .btn-mobile-menu {
+    background: rgba(45, 45, 68, 0.98) !important;
+}
+
+html.dark-theme .navigation-wrapper {
+    background: rgba(45, 45, 68, 0.98) !important;
+}
+
+html.dark-theme .copyright p {
+    color: var(--text-color) !important;
+}
+
+html.dark-theme .power {
+    color: var(--text-color) !important;
+}
+
+html.dark-theme .remark {
+    color: var(--text-color) !important;
+}
+
+html.dark-theme table {
+    background: var(--card-bg) !important;
+}
+
+html.dark-theme table th {
+    background: #2d2d44 !important;
+    color: #fff !important;
+}
+
+html.dark-theme table td {
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+html.dark-theme table tr:nth-child(2n) {
+    background-color: rgba(100, 181, 246, 0.1) !important;
+}
+
+html.dark-theme table tr:hover {
+    background-color: rgba(100, 181, 246, 0.2) !important;
+}
+
+html.dark-theme .project-item {
+    border-color: #333344 !important;
+}
+
+html.dark-theme .panel-main__inner {
+    color: #e0e0e0 !important;
+}
+
+html.dark-theme .panel-inverted {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+}
+
+html.dark-theme .panel-inverted a {
+    color: #ffffff !important;
+}
+
+html.dark-theme .panel-title,
+html.dark-theme .panel-subtitle,
+html.dark-theme .panel-cover__description,
+html.dark-theme .panel-cover__title {
+    color: #ffffff !important;
+}
+
+html.dark-theme .panel-cover__divider {
+    border-top-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html.dark-theme .navigation__item a {
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+html.dark-theme .navigation__item a:hover {
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+}
+
+html.dark-theme .social {
+    color: #e0e0e0 !important;
+}
+
+@media screen and (max-width: 900px) {
+    html.dark-theme .sidebar .nav {
+        background: #3d3d5c !important;
+    }
+    
+    html.dark-theme .sidebar .nav a:hover {
+        background: none !important;
+        box-shadow: 0 -3px 0 #64b5f6 inset !important;
+    }
+}
