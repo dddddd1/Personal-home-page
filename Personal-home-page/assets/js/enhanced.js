@@ -3,6 +3,16 @@
 
     var THEME_KEY = 'personal-home-theme';
     var DEFAULT_THEME = 'light';
+    var initialized = false;
+
+    var sidebarState = {
+        isOpen: false,
+        isAnimating: false,
+        sidebar: null,
+        overlay: null,
+        toggleBtn: null,
+        menuIcon: null
+    };
 
     function getStoredTheme() {
         return localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
@@ -51,7 +61,18 @@
         btn.className = 'theme-toggle-btn';
         btn.title = '切换主题';
         btn.innerHTML = '<span class="theme-icon">🌙</span>';
-        btn.addEventListener('click', toggleTheme);
+        
+        function handleThemeToggle(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            toggleTheme();
+        }
+        
+        btn.addEventListener('click', handleThemeToggle);
+        btn.addEventListener('touchstart', handleThemeToggle, { passive: false });
+        
         document.body.appendChild(btn);
     }
 
@@ -212,6 +233,73 @@
         }
     }
 
+    function openSidebar() {
+        if (sidebarState.isOpen || sidebarState.isAnimating) return;
+        if (!sidebarState.sidebar) return;
+
+        sidebarState.isAnimating = true;
+        sidebarState.isOpen = true;
+
+        sidebarState.sidebar.style.transform = 'translateX(0)';
+        
+        if (sidebarState.overlay) {
+            sidebarState.overlay.style.display = 'block';
+            setTimeout(function() {
+                if (sidebarState.overlay) {
+                    sidebarState.overlay.style.opacity = '1';
+                }
+            }, 10);
+        }
+
+        if (sidebarState.menuIcon) {
+            sidebarState.menuIcon.textContent = '✕';
+        }
+
+        setTimeout(function() {
+            sidebarState.isAnimating = false;
+        }, 350);
+    }
+
+    function closeSidebar() {
+        if (!sidebarState.isOpen || sidebarState.isAnimating) return;
+        if (!sidebarState.sidebar) return;
+
+        sidebarState.isAnimating = true;
+        sidebarState.isOpen = false;
+
+        sidebarState.sidebar.style.transform = 'translateX(-100%)';
+        
+        if (sidebarState.overlay) {
+            sidebarState.overlay.style.opacity = '0';
+            setTimeout(function() {
+                if (sidebarState.overlay) {
+                    sidebarState.overlay.style.display = 'none';
+                }
+            }, 300);
+        }
+
+        if (sidebarState.menuIcon) {
+            sidebarState.menuIcon.textContent = '☰';
+        }
+
+        setTimeout(function() {
+            sidebarState.isAnimating = false;
+        }, 350);
+    }
+
+    function toggleSidebarState(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        if (sidebarState.isOpen) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    }
+
     function initMobileSidebar() {
         var sidebar = document.querySelector('.sidebar');
         if (!sidebar) return;
@@ -222,6 +310,8 @@
         var isMobile = window.innerWidth <= 900;
 
         if (isMobile) {
+            sidebarState.sidebar = sidebar;
+
             var btn = document.createElement('button');
             btn.id = 'sidebar-toggle';
             btn.className = 'mobile-sidebar-toggle';
@@ -243,6 +333,10 @@
             btn.style.justifyContent = 'center';
             btn.style.boxShadow = '0 2px 10px rgba(0,0,0,0.3)';
             btn.style.transition = 'transform 0.3s ease';
+            btn.style.webkitTapHighlightColor = 'transparent';
+
+            sidebarState.toggleBtn = btn;
+            sidebarState.menuIcon = btn.querySelector('.menu-icon');
 
             document.body.appendChild(btn);
 
@@ -262,61 +356,69 @@
             overlay.style.display = 'none';
             overlay.style.opacity = '0';
             overlay.style.transition = 'opacity 0.3s ease';
+            overlay.style.webkitTapHighlightColor = 'transparent';
             document.body.appendChild(overlay);
 
-            var isSidebarOpen = false;
-            var isAnimating = false;
+            sidebarState.overlay = overlay;
 
-            function toggleSidebar(e) {
-                if (isAnimating) return;
-                if (e && e.stopPropagation) {
-                    e.stopPropagation();
-                    e.preventDefault();
-                }
+            btn.addEventListener('click', toggleSidebarState);
+            overlay.addEventListener('click', toggleSidebarState);
 
-                isAnimating = true;
+            var touchStartTime = 0;
+            var touchStartX = 0;
+            var touchStartY = 0;
 
-                if (isSidebarOpen) {
-                    isSidebarOpen = false;
-                    sidebar.style.transform = 'translateX(-100%)';
-                    overlay.style.opacity = '0';
-                    setTimeout(function() {
-                        overlay.style.display = 'none';
-                        isAnimating = false;
-                    }, 300);
-                    btn.querySelector('.menu-icon').textContent = '☰';
-                } else {
-                    isSidebarOpen = true;
-                    sidebar.style.transform = 'translateX(0)';
-                    overlay.style.display = 'block';
-                    setTimeout(function() {
-                        overlay.style.opacity = '1';
-                        isAnimating = false;
-                    }, 10);
-                    btn.querySelector('.menu-icon').textContent = '✕';
+            function handleTouchStart(e) {
+                touchStartTime = Date.now();
+                if (e.touches && e.touches.length > 0) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
                 }
             }
 
-            btn.addEventListener('click', toggleSidebar);
-            overlay.addEventListener('click', toggleSidebar);
+            function handleTouchEnd(e) {
+                var touchEndTime = Date.now();
+                var touchDuration = touchEndTime - touchStartTime;
+                
+                var touchEndX = touchStartX;
+                var touchEndY = touchStartY;
+                
+                if (e.changedTouches && e.changedTouches.length > 0) {
+                    touchEndX = e.changedTouches[0].clientX;
+                    touchEndY = e.changedTouches[0].clientY;
+                }
+
+                var deltaX = Math.abs(touchEndX - touchStartX);
+                var deltaY = Math.abs(touchEndY - touchStartY);
+
+                if (touchDuration < 300 && deltaX < 10 && deltaY < 10) {
+                    toggleSidebarState(e);
+                }
+            }
+
+            btn.addEventListener('touchstart', handleTouchStart, { passive: true });
+            btn.addEventListener('touchend', handleTouchEnd, { passive: true });
+            
+            overlay.addEventListener('touchstart', handleTouchStart, { passive: true });
+            overlay.addEventListener('touchend', handleTouchEnd, { passive: true });
 
             function handleResize() {
                 if (window.innerWidth > 900) {
                     sidebar.style.transform = '';
-                    isSidebarOpen = false;
+                    sidebarState.isOpen = false;
                     if (overlay) {
                         overlay.style.display = 'none';
                         overlay.style.opacity = '0';
                     }
                     if (btn) {
                         btn.style.display = 'none';
-                        btn.querySelector('.menu-icon').textContent = '☰';
+                        sidebarState.menuIcon.textContent = '☰';
                     }
                 } else {
                     if (btn) {
                         btn.style.display = 'flex';
                     }
-                    if (!isSidebarOpen) {
+                    if (!sidebarState.isOpen) {
                         sidebar.style.transform = 'translateX(-100%)';
                     }
                 }
@@ -326,7 +428,10 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    function init() {
+        if (initialized) return;
+        initialized = true;
+
         var currentTheme = getStoredTheme();
         applyTheme(currentTheme);
         createThemeToggleButton();
@@ -334,18 +439,12 @@
         disableCopyAndSelect();
         initSidebarToggle();
         initMobileSidebar();
-    });
+    }
 
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        setTimeout(function() {
-            var currentTheme = getStoredTheme();
-            applyTheme(currentTheme);
-            createThemeToggleButton();
-            createWatermark();
-            disableCopyAndSelect();
-            initSidebarToggle();
-            initMobileSidebar();
-        }, 0);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
     }
 
 })();
